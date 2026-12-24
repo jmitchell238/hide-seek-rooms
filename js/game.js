@@ -827,7 +827,8 @@ function drawWinScene(ctx) {
 }
 
 function drawMenuBackdrop(ctx) {
-  const room = ROOMS[Math.floor(roomPhase * 0.15) % ROOMS.length];
+  const n = ROOMS.length;
+  const room = ROOMS[((Math.floor(roomPhase * 0.15) % n) + n) % n] || ROOMS[0];
   drawRoomBg(ctx, room);
   // Decorative toys
   const demo = TOYS.slice(0, 4);

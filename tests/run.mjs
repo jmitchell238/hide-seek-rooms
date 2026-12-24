@@ -62,5 +62,49 @@ ok(game.includes('drawRoomBg'), 'room drawing');
   for (const k of kept) ok(names.has(k), `activate keeps ${k}`);
 }
 
+// A first frame stamped earlier than page load still draws, and the loop goes on
+{
+  const any = () => new Proxy(function () {}, {
+    get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any()),
+    apply: () => any(),
+    set: () => true,
+  });
+  let draws = 0;
+  const ctx = new Proxy({}, {
+    get: (_, k) => (...args) => { if (k === 'fillRect' || k === 'fill') draws++; return any(); },
+    set: () => true,
+  });
+  const el = () => ({
+    style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} },
+    addEventListener() {}, getContext: () => ctx,
+  });
+  const queued = [];
+  const sandbox = {
+    console,
+    performance: { now: () => 1000 },
+    requestAnimationFrame: (fn) => { queued.push(fn); },
+    document: { getElementById: el, querySelectorAll: () => [], addEventListener() {} },
+    localStorage: { getItem: () => null, setItem() {} },
+    navigator: {},
+    location: { protocol: 'file:', hostname: '' },
+  };
+  sandbox.window = { innerWidth: 390, innerHeight: 700, addEventListener() {} };
+  vm.createContext(sandbox);
+  for (const s of ['config.js', 'save.js', 'audio.js', 'particles.js', 'game.js', 'main.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root, 'js', s), 'utf8'), sandbox, { filename: s });
+  }
+  const step = (now) => {
+    const before = draws;
+    try { queued.shift()(now); } catch { return false; }
+    return draws > before && queued.length === 1;
+  };
+  ok(step(990), 'first frame earlier than load still draws and queues the next');
+  ok(step(1006), 'the frame after it draws too');
+  ok(vm.runInContext('roomPhase >= 0', sandbox), 'time never runs backwards');
+  ok(vm.runInContext(
+    '[-100, -0.01, 0, 1e9, NaN].every(p => { roomPhase = p; try { drawMenuBackdrop(document.getElementById("cv").getContext("2d")); return true; } catch { return false; } })',
+    sandbox), 'menu backdrop draws for any room phase');
+}
+
 console.log(failed ? `\n${failed} failed` : '\nAll passed');
 process.exit(failed ? 1 : 0);

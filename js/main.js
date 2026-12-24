@@ -83,7 +83,7 @@ enterWin = function () {
 };
 
 function frame(now) {
-  const dt = Math.min(0.033, (now - last) / 1000);
+  const dt = Math.max(0, Math.min(0.033, (now - last) / 1000));
   last = now;
   if (!ctx) resizeCanvas();
 
