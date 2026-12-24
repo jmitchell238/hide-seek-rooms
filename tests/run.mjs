@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import vm from 'vm';
 import { fileURLToPath } from 'url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,6 +37,30 @@ const game = fs.readFileSync(path.join(root, 'js/game.js'), 'utf8');
 ok(game.includes('onTap') && game.includes('layoutRoom'), 'tap + layout API');
 ok(game.includes('hintTimer') || game.includes('HINT_AFTER'), 'idle hint');
 ok(game.includes('drawRoomBg'), 'room drawing');
+
+// SW activate only removes older caches of this game
+{
+  const src = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const current = src.match(/const CACHE = '([^']+)'/)[1];
+  const kept = [current, 'arcade-hub-0.0.001', 'blockbound-1.9.164', 'bottle-sort-0.0.001', 'hide-seek-rooms-extra-1.0.000', 'someone-else'];
+  const names = new Set(['hide-seek-rooms-0.0.001', ...kept]);
+  const handlers = {};
+  vm.runInNewContext(src, {
+    self: {
+      addEventListener: (type, fn) => { handlers[type] = fn; },
+      clients: { claim: () => Promise.resolve() },
+    },
+    caches: {
+      keys: () => Promise.resolve([...names]),
+      delete: (k) => Promise.resolve(names.delete(k)),
+    },
+  });
+  let done;
+  handlers.activate({ waitUntil: (p) => { done = p; } });
+  await done;
+  ok(!names.has('hide-seek-rooms-0.0.001'), 'activate deletes an older cache of this game');
+  for (const k of kept) ok(names.has(k), `activate keeps ${k}`);
+}
 
 console.log(failed ? `\n${failed} failed` : '\nAll passed');
 process.exit(failed ? 1 : 0);

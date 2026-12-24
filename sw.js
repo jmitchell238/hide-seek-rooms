@@ -1,5 +1,5 @@
 // Hide & Seek Rooms — bump with GAME_VERSION in js/config.js
-const CACHE = 'hide-seek-rooms-1.0.002';
+const CACHE = 'hide-seek-rooms-1.0.003';
 
 const ASSETS = [
   './',
@@ -34,7 +34,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && /^hide-seek-rooms-\d/.test(k)).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
