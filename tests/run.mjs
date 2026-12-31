@@ -331,6 +331,7 @@ group('a first frame stamped earlier than page load', () => {
     return draws > before && queued.length === 1;
   };
   ok(step(990), 'it still draws and queues the next');
+  ok(vm.runInContext('roomPhase >= 0', sandbox), 'the early frame does not move time back');
   ok(step(1006), 'the frame after it draws too');
   ok(vm.runInContext('roomPhase >= 0', sandbox), 'time never runs backwards');
 });
