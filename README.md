@@ -1,6 +1,6 @@
 # Hide & Seek Rooms
 
-Find toys hidden around cozy rooms, with sparkle hints and a celebration for each find. There's no way to fail. Made for ages 4–6.
+Toys peek out from behind the furniture in six rooms. Tap one to find it. There's no way to fail. Made for ages 4–6.
 
 Play at https://jmitchell238.github.io/hide-seek-rooms/. It's one of the games in [Arcade Hub](https://jmitchell238.github.io/arcade-hub/).
 
@@ -15,18 +15,21 @@ Play at https://jmitchell238.github.io/hide-seek-rooms/. It's one of the games i
 
 ## Features
 
-- Six rooms: Bedroom, Kitchen, Living Room, Playground, Bathroom and Garden
-- Drawn furniture and 12 toys to find (star, ball, teddy, duck and more)
-- A sparkle trail toward a toy after about 7 seconds without a find
-- A "Warm!" message when you tap close to a toy
-- Mute and Calm motion settings
+- Six rooms: Bedroom, Kitchen, Living Room, Playground, Bathroom and Garden, each with six pieces of furniture
+- 12 toys; a row of soft shadows at the top shows which ones to find
+- Little houses show how many rooms are left
+- A sparkle on a hiding place after about 7 seconds without a find (1.5 seconds in the very first room)
+- Fills the screen, upright or sideways
+- Mute and Calm motion settings behind the gear
 - Progress saved in localStorage
 - Installable PWA that works offline after the first visit
+
+Design notes: no words or counters in play, taps a little outside still count, and a finished room moves on within 1.6 seconds.
 
 ## For parents
 
 - No lives, ads, accounts or fail screens. A wrong tap never says "you lose".
-- Calm motion tones the animation down.
+- Calm motion removes flights, bounces and drifting scenery.
 - Turn the sound off for quiet car rides.
 
 ## License

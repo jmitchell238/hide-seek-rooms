@@ -1,44 +1,28 @@
 'use strict';
 
+// Little stars and dots. No words: players may not read.
+
 const particles = [];
-const floatTexts = [];
 
-function spawnBurst(x, y, color, count = 16) {
-  if (save.reducedMotion) count = Math.min(count, 6);
-  for (let i = 0; i < count; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const sp = 70 + Math.random() * 160;
-    particles.push({
-      x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 50,
-      life: 0.5 + Math.random() * 0.4, max: 0.5 + Math.random() * 0.4,
-      r: 2 + Math.random() * 5, color: color || '#FFD56A',
-    });
-  }
+function spawn(x, y, speed, up, life, r, color) {
+  const a = Math.random() * Math.PI * 2;
+  const sp = speed * (0.4 + Math.random() * 0.6);
+  const l = life * (0.7 + Math.random() * 0.5);
+  particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - up, life: l, max: l, r: r * (0.6 + Math.random() * 0.7), color });
 }
 
+function spawnBurst(x, y, count = 16) {
+  if (save.reducedMotion) return;
+  const colors = ['#FFE14D', '#FF7FB4', '#7DE0FF', '#9BF07A', '#FFFFFF'];
+  for (let i = 0; i < count; i++) spawn(x, y, 220, 60, 0.6, 9, colors[i % colors.length]);
+}
+
+/** A few twinkles. In calm motion they stay where they are. */
 function spawnSparkle(x, y) {
-  const n = save.reducedMotion ? 3 : 8;
-  for (let i = 0; i < n; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const sp = 20 + Math.random() * 40;
-    particles.push({
-      x: x + (Math.random() - 0.5) * 10,
-      y: y + (Math.random() - 0.5) * 10,
-      vx: Math.cos(ang) * sp,
-      vy: Math.sin(ang) * sp - 30,
-      life: 0.4 + Math.random() * 0.35,
-      max: 0.4 + Math.random() * 0.35,
-      r: 1.5 + Math.random() * 3,
-      color: i % 2 ? '#FFF59D' : '#FFFFFF',
-    });
+  const calm = save.reducedMotion;
+  for (let i = 0; i < (calm ? 3 : 7); i++) {
+    spawn(x + (Math.random() - 0.5) * 30, y + (Math.random() - 0.5) * 30, calm ? 0 : 40, calm ? 0 : 30, 0.6, 8, i % 2 ? '#FFF15C' : '#FFFFFF');
   }
-}
-
-function spawnPraise(x, y, text) {
-  floatTexts.push({
-    x, y, text: text || PRAISE[Math.floor(Math.random() * PRAISE.length)],
-    life: 0.95, max: 0.95, vy: -48,
-  });
 }
 
 function updateParticles(dt) {
@@ -46,45 +30,33 @@ function updateParticles(dt) {
     const p = particles[i];
     p.life -= dt;
     if (p.life <= 0) { particles.splice(i, 1); continue; }
-    p.vy += 200 * dt;
+    if (!save.reducedMotion) p.vy += 160 * dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-    p.vx *= 0.98;
-  }
-  for (let i = floatTexts.length - 1; i >= 0; i--) {
-    const t = floatTexts[i];
-    t.life -= dt;
-    if (t.life <= 0) { floatTexts.splice(i, 1); continue; }
-    t.y += t.vy * dt;
   }
 }
 
 function drawParticles(ctx) {
   for (const p of particles) {
     ctx.save();
-    ctx.globalAlpha = Math.max(0, p.life / p.max);
-    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max * 1.5));
+    ctx.translate(p.x, p.y);
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      const r = i % 2 ? p.r * 0.32 : p.r;
+      if (i) ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.moveTo(r, 0);
+    }
+    ctx.closePath();
+    ctx.fillStyle = p.color;
     ctx.fill();
-    ctx.restore();
-  }
-  for (const t of floatTexts) {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, t.life / t.max);
-    ctx.font = 'bold 26px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
-    ctx.strokeText(t.text, t.x, t.y);
-    ctx.fillStyle = '#fff';
-    ctx.fillText(t.text, t.x, t.y);
+    ctx.strokeStyle = 'rgba(190, 120, 0, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
     ctx.restore();
   }
 }
 
 function clearParticles() {
   particles.length = 0;
-  floatTexts.length = 0;
 }

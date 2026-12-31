@@ -1,20 +1,29 @@
 # Architecture
 
-Plain HTML, CSS and canvas with no build step. The scripts are plain `<script>` tags that share global scope, loaded in this order from `index.html`. Everything is drawn in a fixed 390×700 stage that `js/main.js` scales to fit the screen.
+Plain HTML, CSS and canvas with no build step. The scripts are plain `<script>` tags that share global scope, loaded in the order below. The canvas fills the window: the stage is at least 390×560 units and grows to match the screen's shape.
 
 ## Files
 
 | File | Contents |
 |------|----------|
-| `js/config.js` | `GAME_VERSION`, the 390×700 stage size, modes, toys, rooms, hint delay, praise lines |
-| `js/save.js` | Find counts, completed rooms and settings in localStorage |
+| `js/config.js` | Version, modes, rooms and their six named places, timings |
+| `js/save.js` | Find counts, completed rooms, settings and the `taught` flag |
 | `js/audio.js` | Sound effects made with Web Audio |
-| `js/particles.js` | Particle effects: bursts, sparkles, praise text |
-| `js/game.js` | Game state (`menu`, `play` and `win`). Hiding toys in each room, tap handling, "Warm!" nudges, hints, drawing the rooms |
-| `js/main.js` | Canvas sizing, screens, the frame loop, pointer input, service worker registration and update checks |
-| `index.html`, `css/style.css` | Page markup, menus and styles |
+| `js/layout.js` | Pure geometry: stage size, background crop, toy row, the six places, where a toy peeks |
+| `js/art.js` | Pictures that exist, loading, trimming empty space around them |
+| `js/particles.js` | Sparkles and bursts |
+| `js/toys.js` | Shared drawing helpers and the 12 drawn toys |
+| `js/pieces.js` | The 36 drawn furniture pieces, their sprites and outlines |
+| `js/game.js` | State (`menu`, `play`, `win`), hiding toys, taps, hints, room changes. All delays run on the game clock |
+| `js/draw.js` | Rooms, furniture, toy row, houses, curtain, menu and win pictures |
+| `js/main.js` | Canvas sizing, screens, frame loop, input, service worker updates |
+| `index.html`, `css/style.css` | Page markup and styles |
 | `sw.js`, `manifest.webmanifest` | Offline cache and PWA install |
 | `tests/run.mjs` | Test runner |
+
+## Pictures
+
+Put a file in `art/game/` (`room-*` as `.jpg`, the rest `.webp`), add it to `ART` in `js/art.js` and to `ASSETS` in `sw.js`. Nothing else changes. `art.js` trims see-through space, and the toy's peek follows the real outline. The floor line of a room picture is `BG_ANCHOR.line` in `layout.js`. A piece whose shape cannot hide a toy on some side lists its allowed sides in `pieces.js`; check this when its picture arrives.
 
 ## Updates
 

@@ -5,9 +5,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#1a1230",
-  "theme_color": "#1a1230",
+  "orientation": "any",
+  "background_color": "#b79ae8",
+  "theme_color": "#b79ae8",
   "categories": ["games", "kids", "entertainment"],
   "icons": [
     {

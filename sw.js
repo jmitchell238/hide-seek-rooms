@@ -1,5 +1,5 @@
 // Hide & Seek Rooms — bump with GAME_VERSION in js/config.js
-const CACHE = 'hide-seek-rooms-1.0.003';
+const CACHE = 'hide-seek-rooms-1.1.000';
 
 const ASSETS = [
   './',
@@ -8,8 +8,13 @@ const ASSETS = [
   './js/config.js',
   './js/save.js',
   './js/audio.js',
+  './js/layout.js',
+  './js/art.js',
   './js/particles.js',
+  './js/toys.js',
+  './js/pieces.js',
   './js/game.js',
+  './js/draw.js',
   './js/main.js',
   './manifest.webmanifest',
   './icons/icon-180.png',

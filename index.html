@@ -3,86 +3,119 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#1a1230" />
+  <meta name="theme-color" content="#b79ae8" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Hide & Seek" />
-  <meta name="description" content="Find hidden toys in cozy rooms. Soft hide-and-seek for ages 4–6 — sparkle hints, no fail screens." />
-  <title>Hide & Seek Rooms</title>
+  <meta name="apple-mobile-web-app-title" content="Hide &amp; Seek" />
+  <meta name="description" content="Find hidden toys in cozy rooms. Soft hide-and-seek for ages 4–6, with sparkle hints and no fail screens." />
+  <title>Hide &amp; Seek Rooms</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <div id="safeProbe" aria-hidden="true"></div>
   <div id="stage">
-    <canvas id="cv" width="390" height="700"></canvas>
-    <div id="versionTag"></div>
+    <canvas id="cv" aria-label="Room"></canvas>
 
     <div class="screen" data-screen="menu" id="screenMenu">
-      <div class="menu-card">
-        <img class="logo-icon" src="icons/icon-192.png" alt="" width="72" height="72" />
-        <h1><span class="c1">Hide</span> <span class="c2">&amp; Seek Rooms</span></h1>
-        <p class="tagline">Peek · find · celebrate</p>
+      <button id="btnHub" class="pill hub" type="button">← Arcade Hub</button>
+      <button id="btnGear" class="round gear" type="button" aria-label="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v3M12 18.500v3M2.5 12h3M18.5 12h3M5.3 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.4 16.600l-2.100 2.100" /><circle cx="12" cy="12" r="6.500" /></svg>
+      </button>
 
-        <div class="stats">
-          <div><span class="lbl">Finds</span><strong id="statFinds">0</strong></div>
-          <div><span class="lbl">Rooms</span><strong id="statRooms">0</strong></div>
-        </div>
+      <div class="title">
+        <img class="logo hidden" data-art="logo" alt="Hide &amp; Seek Rooms" />
+        <h1 class="art-fallback"><span class="c1">Hide &amp; Seek</span> <span class="c2">Rooms</span></h1>
+      </div>
 
-        <button id="btnPlay" class="primary" type="button">▶  Play</button>
+      <div class="hero">
+        <img class="mascot hidden" data-art="mascot" alt="" />
+        <canvas class="mascot art-fallback" width="300" height="300" aria-hidden="true"></canvas>
+        <button id="btnPlay" class="round play" type="button" aria-label="Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" /></svg>
+        </button>
+      </div>
 
-        <p class="mode-label">Mode</p>
-        <div class="mode-row" role="group" aria-label="Difficulty">
-          <button type="button" class="mode-chip" data-mode="free">Free Play</button>
-          <button type="button" class="mode-chip active" data-mode="cozy">Cozy Seek</button>
-          <button type="button" class="mode-chip" data-mode="seek">Seeker</button>
-          <button type="button" class="mode-chip" data-mode="pro">Super Seek</button>
-        </div>
+      <div class="modes" role="group" aria-label="Choose how many toys">
+        <button type="button" class="mode-chip" data-mode="free" aria-label="Free Play, 3 toys, rooms forever" aria-pressed="false">
+          <span class="pic"><canvas width="360" height="200" aria-hidden="true"></canvas></span>
+          <span class="name">Free Play</span>
+        </button>
+        <button type="button" class="mode-chip" data-mode="cozy" aria-label="Cozy Seek, 3 toys, 4 rooms" aria-pressed="true">
+          <span class="pic"><canvas width="360" height="200" aria-hidden="true"></canvas></span>
+          <span class="name">Cozy Seek</span>
+        </button>
+        <button type="button" class="mode-chip" data-mode="seek" aria-label="Seeker, 4 toys, 6 rooms" aria-pressed="false">
+          <span class="pic"><canvas width="360" height="200" aria-hidden="true"></canvas></span>
+          <span class="name">Seeker</span>
+        </button>
+        <button type="button" class="mode-chip" data-mode="pro" aria-label="Super Seek, 5 toys, 8 rooms" aria-pressed="false">
+          <span class="pic"><canvas width="360" height="200" aria-hidden="true"></canvas></span>
+          <span class="name">Super Seek</span>
+        </button>
+      </div>
+    </div>
 
-        <button id="btnHow" class="secondary" type="button">How to play</button>
-        <button id="muteBtn" class="ghost" type="button">🔊 Sound on</button>
-        <button id="motionBtn" class="ghost" type="button">Full motion</button>
-        <button id="btnHub" class="ghost" type="button">← Arcade Hub</button>
-
+    <div class="screen sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="card sheet-card">
+        <button id="btnClose" class="round close" type="button" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <button id="muteBtn" class="row" type="button">🔊 Sound on</button>
+        <button id="motionBtn" class="row" type="button">Full motion</button>
+        <button id="btnHow" class="row" type="button" aria-expanded="false">How to play</button>
         <div id="howPanel" class="how hidden">
           <ol>
-            <li>Look around a cozy <b>room</b>.</li>
-            <li><b>Tap</b> hidden toys when you spot them.</li>
-            <li>Found toys fill the tray at the bottom.</li>
-            <li>Stuck? After a quiet moment, a <b>sparkle</b> shows the way.</li>
-            <li>Clear the room for confetti — <b>never a fail screen</b>.</li>
+            <li>Toys are <b>peeking</b> out from behind the furniture.</li>
+            <li><b>Tap</b> the toy or the furniture it hides behind.</li>
+            <li>The shadows at the top show which toys to find.</li>
+            <li>A wrong tap is fine. After a quiet moment a <b>sparkle</b> helps.</li>
+            <li><b>Free Play</b> goes on forever. The others end with a cheer.</li>
           </ol>
         </div>
-
         <p id="versionMenu" class="ver"></p>
       </div>
     </div>
 
-    <button id="btnMenu" class="icon-btn play-chrome hidden" type="button" title="Menu">☰</button>
+    <button id="btnMenu" class="round home play-chrome hidden" type="button" aria-label="Menu" title="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h4v-5h4v5h4v-9" /></svg>
+    </button>
 
     <div class="screen hidden" data-screen="win" id="screenWin">
-      <div class="menu-card">
-        <h2>You found them all!</h2>
-        <p class="win-banner">✨ Seek complete</p>
-        <p class="tagline">Every toy came out of hiding.</p>
-        <div class="stats">
-          <div><span class="lbl">This run</span><strong id="winFinds">0</strong></div>
-          <div><span class="lbl">All-time</span><strong id="winAll">0</strong></div>
+      <div class="card win-card">
+        <h2>Found!</h2>
+        <span class="friend">
+          <img class="mascot hidden" data-art="mascot" alt="" />
+          <canvas class="mascot art-fallback" width="300" height="300" aria-hidden="true"></canvas>
+        </span>
+        <div class="treasures"><canvas id="winToys" width="600" height="300" role="img" aria-label="The toys you found"></canvas></div>
+        <div class="win-buttons">
+          <button id="btnAgain" class="round play" type="button" aria-label="Play again">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" /></svg>
+          </button>
+          <button id="btnMenuWin" class="round home" type="button" aria-label="Main menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h4v-5h4v5h4v-9" /></svg>
+          </button>
         </div>
-        <button id="btnAgain" class="primary" type="button">▶  Play again</button>
-        <button id="btnMenuWin" class="secondary" type="button">Main menu</button>
-        <p id="versionWin" class="ver"></p>
       </div>
     </div>
+
+    <div id="versionTag"></div>
   </div>
 
   <script src="js/config.js"></script>
   <script src="js/save.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/particles.js"></script>
+  <script src="js/toys.js"></script>
+  <script src="js/pieces.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/draw.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
