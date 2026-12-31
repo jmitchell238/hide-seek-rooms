@@ -295,6 +295,46 @@ group('drawing, with and without pictures', () => {
   ok(TOY_IDS.filter(t => log.includes(`art/game/toy-${t}.webp`)).length >= 8, 'canvas uses toy pictures');
 });
 
+group('a first frame stamped earlier than page load', () => {
+  const any = () => new Proxy(function () {}, {
+    get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any()),
+    apply: () => any(),
+    set: () => true,
+  });
+  let draws = 0;
+  const ctx = new Proxy({}, {
+    get: (_, k) => () => { if (k === 'fillRect' || k === 'fill') draws++; return any(); },
+    set: () => true,
+  });
+  const el = () => ({
+    style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} },
+    addEventListener() {}, getContext: () => ctx, querySelector: () => el(), setAttribute() {}, focus() {},
+  });
+  const queued = [];
+  const sandbox = {
+    console,
+    performance: { now: () => 1000 },
+    requestAnimationFrame: fn => { queued.push(fn); },
+    setTimeout: () => {},
+    getComputedStyle: () => ({}),
+    document: { body: el(), getElementById: el, querySelectorAll: () => [], addEventListener() {} },
+    localStorage: { getItem: () => null, setItem() {} },
+    navigator: {},
+    location: { protocol: 'file:', hostname: '' },
+  };
+  sandbox.window = { innerWidth: 390, innerHeight: 700, addEventListener() {} };
+  vm.createContext(sandbox);
+  for (const s of SCRIPTS) vm.runInContext(read(`js/${s}.js`), sandbox, { filename: `${s}.js` });
+  const step = now => {
+    const before = draws;
+    queued.shift()(now);
+    return draws > before && queued.length === 1;
+  };
+  ok(step(990), 'it still draws and queues the next');
+  ok(step(1006), 'the frame after it draws too');
+  ok(vm.runInContext('roomPhase >= 0', sandbox), 'time never runs backwards');
+});
+
 group('service worker keeps other games', () => {
   const src = read('sw.js');
   const current = src.match(/const CACHE = '([^']+)'/)[1];
