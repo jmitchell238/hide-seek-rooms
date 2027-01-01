@@ -87,7 +87,7 @@ function drawBackground(ctx, room, floorY) {
   const name = 'room-' + room.id;
   const img = artImage(name);
   if (img) {
-    const r = backgroundRect(W, H, img.naturalWidth, img.naturalHeight, BG_ANCHOR, floorY);
+    const r = backgroundRect(W, H, img.naturalWidth, img.naturalHeight, BG_ANCHOR[room.id], floorY);
     ctx.drawImage(img, r.x, r.y, r.w, r.h);
     return;
   }
@@ -204,7 +204,7 @@ function toySize(id, max) {
 
 const shadowCache = new Map();
 
-/** A flat soft silhouette, so a child knows what to look for. */
+/** A soft one-color shadow of the toy, so a child knows what to look for. */
 function drawSilhouette(ctx, id, x, y, w, h) {
   if (typeof document === 'undefined' || !document.createElement) {
     ctx.save();
@@ -226,6 +226,14 @@ function drawSilhouette(ctx, id, x, y, w, h) {
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = '#8C78A8';
     g.fillRect(0, 0, pw, ph);
+    // a hint of its markings, or a ball and a cookie would both be a plain circle
+    const marks = document.createElement('canvas');
+    marks.width = pw;
+    marks.height = ph;
+    drawToy(marks.getContext('2d'), id, 0, 0, pw, ph);
+    g.globalCompositeOperation = 'luminosity';
+    g.globalAlpha = 0.5;
+    g.drawImage(marks, 0, 0);
     shadowCache.set(key, c);
   }
   ctx.drawImage(c, x, y, w, h);

@@ -21,7 +21,14 @@ const LAYOUT = {
  * The part of each room picture that matters when it is cropped to fill the
  * screen: x is kept centered, line is where the floor meets the wall.
  */
-const BG_ANCHOR = { x: 0.5, line: 0.5 };
+const BG_ANCHOR = {
+  bedroom:    { x: 0.5, line: 0.54 },
+  kitchen:    { x: 0.5, line: 0.56 },
+  living:     { x: 0.5, line: 0.606 },
+  playground: { x: 0.5, line: 0.55 },
+  bathroom:   { x: 0.5, line: 0.583 },
+  garden:     { x: 0.5, line: 0.38 },
+};
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -30,9 +37,12 @@ function viewSize(vw, vh) {
   return { W: vw / scale, H: vh / scale, scale };
 }
 
-/** Where to draw a picture so it covers the stage with its floor line at lineY. */
+/**
+ * Where to draw a picture so it covers the stage with its floor line at lineY,
+ * or above it: furniture may stand further down the floor, but not on the wall.
+ */
 function backgroundRect(W, H, imgW, imgH, anchor, lineY) {
-  const s = Math.max(W / imgW, H / imgH);
+  const s = Math.max(W / imgW, H / imgH, (H - lineY) / ((1 - anchor.line) * imgH));
   const w = imgW * s;
   const h = imgH * s;
   const y = Math.min(0, Math.max(H - h, lineY - anchor.line * h));
