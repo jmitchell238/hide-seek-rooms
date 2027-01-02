@@ -7,6 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
+import { soundTests } from './sound.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let passed = 0;
@@ -20,7 +21,7 @@ const group = (name, fn) => {
   try { fn(); } catch (e) { ok(false, `${name}: ${e.message}`); }
 };
 
-const SCRIPTS = ['config', 'save', 'audio', 'layout', 'art', 'particles', 'toys', 'pieces', 'game', 'draw', 'main'];
+const SCRIPTS = ['config', 'save', 'tracks', 'clips', 'music', 'sfx', 'audio', 'layout', 'art', 'particles', 'toys', 'pieces', 'game', 'draw', 'main'];
 const SIZES = [[320, 568], [390, 844], [844, 390], [1024, 768], [1440, 900], [568, 320], [768, 1024]];
 const MODE_IDS = ['free', 'cozy', 'seek', 'pro'];
 const ITEMS = {
@@ -91,8 +92,8 @@ group('files and version', () => {
     'icons/icon-192.png', 'icons/icon-512.png', 'apple-touch-icon.png', 'art/cover.jpg'];
   for (const f of req) ok(exists(f), `exists ${f}`);
   const sw = read('sw.js');
-  ok(/GAME_VERSION = '1\.1\.000'/.test(read('js/config.js')), 'GAME_VERSION is 1.1.000');
-  ok(sw.includes("'hide-seek-rooms-1.1.000'"), 'SW cache matches');
+  ok(/GAME_VERSION = '1\.2\.000'/.test(read('js/config.js')), 'GAME_VERSION is 1.2.000');
+  ok(sw.includes("'hide-seek-rooms-1.2.000'"), 'SW cache matches');
   for (const s of SCRIPTS) ok(sw.includes(`'./js/${s}.js'`), `sw.js caches js/${s}.js`);
   const man = JSON.parse(read('manifest.webmanifest'));
   ok(man.display === 'standalone' && man.orientation === 'any', 'installed app may be turned sideways');
@@ -106,7 +107,7 @@ group('page', () => {
     ok(i > last, `order ${s}.js`);
     last = i;
   }
-  for (const id of ['btnPlay', 'btnHub', 'muteBtn', 'motionBtn', 'btnGear', 'btnMenu', 'btnAgain', 'btnMenuWin', 'btnHow']) {
+  for (const id of ['btnPlay', 'btnHub', 'musicBtn', 'soundBtn', 'btnCredits', 'motionBtn', 'btnGear', 'btnMenu', 'btnAgain', 'btnMenuWin', 'btnHow']) {
     ok(new RegExp(`<button[^>]*id="${id}"`).test(html), `button ${id}`);
   }
   ok(read('js/main.js').includes('https://jmitchell238.github.io/arcade-hub/'), 'hub address');
@@ -355,5 +356,28 @@ group('service worker keeps other games', () => {
 });
 
 await globalThis.swDone;
+// ---- Music and Sounds switches ----
+{
+  console.log('• music and sounds switches');
+  const open = stored => {
+    const store = {};
+    let key = '';
+    const context = vm.createContext({
+      window: {}, console,
+      localStorage: { getItem: k => { key = k; return store[k] ?? (stored ? JSON.stringify(stored) : null); }, setItem: (k, v) => { store[k] = String(v); } },
+    });
+    vm.runInContext(fs.readFileSync(path.join(root, 'js/config.js'), 'utf8') + fs.readFileSync(path.join(root, 'js/save.js'), 'utf8'), context);
+    return { run: c => vm.runInContext(c, context), kept: () => JSON.parse(store[key]) };
+  };
+  ok(open({ muted: true }).run('!save.musicOn && !save.soundOn'), 'an old muted save starts with both switches off');
+  ok(open({ muted: false }).run('save.musicOn && save.soundOn'), 'an old unmuted save has both on');
+  const g = open();
+  g.run("setAudio('musicOn', false)");
+  ok(g.run('!save.musicOn && save.soundOn && !save.muted'), 'Music alone can be off');
+  ok(open(g.kept()).run('!save.musicOn && save.soundOn'), 'the switches are remembered');
+  g.run("setAudio('soundOn', false)");
+  ok(g.run('save.muted'), 'both off is a muted save');
+}
+await soundTests(root, 'hide-seek-rooms', ok);
 console.log(`\nPassed: ${passed}  Failed: ${failed}`);
 process.exit(failed ? 1 : 0);

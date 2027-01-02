@@ -160,6 +160,7 @@ function nextRoomOrWin() {
   roomIndex = (roomIndex + 1) % ROOMS.length;
   layoutRoom();
   curtainT = save.reducedMotion ? 0 : CURTAIN_TIME;
+  if (curtainT > 0) sfxCurtain();
 }
 
 // ---- Tapping ----

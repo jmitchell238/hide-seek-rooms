@@ -33,3 +33,11 @@ Put a file in `art/game/` (`room-*` as `.jpg`, the rest `.webp`), add it to `ART
 - Every two minutes, and whenever the tab becomes visible, it fetches `js/config.js` with caching disabled and compares `GAME_VERSION`.
 
 Either way, the page reloads to pick up the new version, but not in the middle of play. A pending reload happens at the next menu or win screen.
+
+## Sound
+
+- Songs are in `assets/music/`, effects in `assets/sfx/`. Both are made by the scripts in `games-refresh/tools` (outside this repo).
+- `js/tracks.js` (songs and credits) and `js/clips.js` (effect files and credits) are written by those scripts. `js/music.js` and `js/sfx.js` are shared by the games (master copies in `games-refresh/shared`).
+- Songs are not in the service worker's install list. After the first tap the page fetches them one at a time into the `hide-seek-rooms-music-v1` cache, which game updates keep. A song is played from a `blob:` URL, never straight from a cached address (iPhone Safari needs Range answers the service worker does not give).
+- The synth sounds play only if an effect file is missing.
+- Every song and recording must have its credit; the tests check it.

@@ -86,8 +86,15 @@ function paintDomPictures() {
 }
 
 function updateMenu() {
-  const muteBtn = document.getElementById('muteBtn');
-  if (muteBtn) muteBtn.textContent = save.muted ? '🔇 Sound off' : '🔊 Sound on';
+  for (const [id, on, yes, no] of [
+    ['musicBtn', save.musicOn, '🎵 Music on', '🎵 Music off'],
+    ['soundBtn', save.soundOn, '🔊 Sounds on', '🔇 Sounds off'],
+  ]) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.textContent = on ? yes : no;
+    el.setAttribute?.('aria-pressed', String(on));
+  }
   const motionBtn = document.getElementById('motionBtn');
   if (motionBtn) motionBtn.textContent = save.reducedMotion ? '🐢 Calm motion' : '✨ Full motion';
   document.body.classList.toggle('calm', !!save.reducedMotion);
@@ -99,8 +106,17 @@ function updateMenu() {
 }
 
 function openSheet(open) {
+  showCredits(false);
   document.getElementById('sheet').classList.toggle('hidden', !open);
   document.getElementById(open ? 'btnClose' : 'btnGear').focus({ preventScroll: true });
+}
+
+/** The credits take the settings' place in the card. */
+function showCredits(on) {
+  document.getElementById('creditsPanel').classList.toggle('hidden', !on);
+  document.getElementById('settingsRows').classList.toggle('hidden', on);
+  document.getElementById('btnCredits').textContent = on ? '← Back' : 'Credits';
+  document.getElementById('btnCredits').setAttribute?.('aria-expanded', String(on));
 }
 
 function reloadIfPending() {
@@ -197,11 +213,9 @@ function wireUi() {
     document.getElementById('btnHow').setAttribute('aria-expanded', String(!hidden));
     sfxClick();
   });
-  on('muteBtn', () => {
-    setMuted(!save.muted);
-    if (!save.muted) { ensureAudio(); sfxClick(); }
-    updateMenu();
-  });
+  on('musicBtn', () => { setMusic(!save.musicOn); music.refresh(); sfxClick(); updateMenu(); });
+  on('soundBtn', () => { setSound(!save.soundOn); sfxClick(); updateMenu(); });
+  on('btnCredits', () => { showCredits(document.getElementById('creditsPanel').classList.contains('hidden')); sfxClick(); });
   on('motionBtn', () => {
     setReducedMotion(!save.reducedMotion);
     sfxClick();
@@ -313,6 +327,9 @@ function registerSw() {
 
 wireUi();
 setVersionTags();
+document.getElementById('creditsPanel').innerHTML = creditsHtml(MUSIC_TRACKS, SFX_CREDITS);
+music.listen();
+sfx.preload();
 // A picture that arrives later replaces its stand-in; one that fails is never missed.
 onArtLoad(() => {
   shadowCache.clear();

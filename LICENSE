@@ -28,6 +28,19 @@ This repository is publicly visible on GitHub. That does NOT grant any license
 to use, copy, modify, or distribute the Game, beyond the limited viewing and
 forking within GitHub that GitHub's Terms of Service require.
 
+THIRD-PARTY MATERIAL
+
+Some sounds in assets/sfx/ are made from free recordings (public domain, or
+Creative Commons: By Attribution 3.0 or 4.0). Where their own licence says so
+they are not covered by the restrictions above. Each one, its author, source
+and licence is listed in CREDITS.md and on the game's Credits screen.
+
+The songs in assets/music/ are by Kevin MacLeod (incompetech.com) and licensed
+under Creative Commons: By Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/). They are not covered by the
+restrictions above. Each song, its source and the changes made to it are listed
+in CREDITS.md and on the game's Credits screen.
+
 NO WARRANTY
 
 THE GAME IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,

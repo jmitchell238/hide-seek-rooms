@@ -260,3 +260,16 @@ h2 { font-size: clamp(32px, 8vmin, 54px); color: var(--red); }
 
 body.calm button { transition: none; }
 body.calm button:active { transform: none; }
+
+/* Music and Sounds side by side, and the credits that take the settings' place. */
+#settingsRows:not(.hidden) { display: contents; }
+.switches { display: flex; gap: 10px; }
+.switches button { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; }
+.credits { margin-bottom: 12px; font-size: 0.85rem; text-align: left; overflow-wrap: anywhere; }
+.credits p { margin: 0.4em 0; }
+.credits ul { margin: 0; padding-left: 1.2em; }
+.credits a { color: var(--ink); }
+@media (max-height: 420px) {
+  .sheet-card { padding-top: 62px; }
+  .sheet-card .row { min-height: 46px; margin-bottom: 6px; }
+}

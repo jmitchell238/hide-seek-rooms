@@ -1,5 +1,5 @@
 // Hide & Seek Rooms — bump with GAME_VERSION in js/config.js
-const CACHE = 'hide-seek-rooms-1.1.000';
+const CACHE = 'hide-seek-rooms-1.2.000';
 
 const ASSETS = [
   './',
@@ -7,6 +7,10 @@ const ASSETS = [
   './css/style.css',
   './js/config.js',
   './js/save.js',
+  './js/tracks.js',
+  './js/clips.js',
+  './js/music.js',
+  './js/sfx.js',
   './js/audio.js',
   './js/layout.js',
   './js/art.js',
@@ -22,6 +26,24 @@ const ASSETS = [
   './icons/icon-512.png',
   './apple-touch-icon.png',
   './art/cover.jpg',
+  './assets/sfx/click-1.mp3',
+  './assets/sfx/click-2.mp3',
+  './assets/sfx/curtain-1.mp3',
+  './assets/sfx/curtain-2.mp3',
+  './assets/sfx/find-1.mp3',
+  './assets/sfx/find-2.mp3',
+  './assets/sfx/find-3.mp3',
+  './assets/sfx/find-4.mp3',
+  './assets/sfx/hint-1.mp3',
+  './assets/sfx/hint-2.mp3',
+  './assets/sfx/hint-3.mp3',
+  './assets/sfx/miss-1.mp3',
+  './assets/sfx/miss-2.mp3',
+  './assets/sfx/miss-3.mp3',
+  './assets/sfx/miss-4.mp3',
+  './assets/sfx/miss-5.mp3',
+  './assets/sfx/win-1.mp3',
+  './assets/sfx/win-2.mp3',
   './art/game/room-bedroom.jpg',
   './art/game/bedroom-bed.webp',
   './art/game/bedroom-nightstand.webp',
@@ -142,6 +164,9 @@ function isShell(url) {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (!sameOrigin(e.request.url)) return;
+  // Songs are not kept here: the page stores them in its own cache (js/music.js),
+  // which an update leaves alone.
+  if (new URL(e.request.url).pathname.includes('/assets/music/')) return;
   if (e.request.mode === 'navigate' || isShell(e.request.url)) {
     e.respondWith(networkFirst(e.request));
     return;
